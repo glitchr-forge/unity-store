@@ -90,6 +90,10 @@ registry, its GitHub organisation and its theme to everyone who installs it.
 It shows under Profiles, "from this project", read only; the user can hide it (and show it again).
 Nothing of the package runs: the window reads its JSON.
 
+A preset may also set `"gitCredentials": true`: its private GitHub repositories are then read with
+the login the machine's git keeps (its credential helper), unless a token is kept in Sources or the
+user switched "Else use git's credential helper for github.com" off there.
+
 ### A profile
 
 The same document, kept per user as a profile (Profiles tab) instead of being

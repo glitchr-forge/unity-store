@@ -29,10 +29,14 @@ namespace Glitchr.Store
         private static string fromGit;
         private static bool gitAsked;
 
+        /// <summary>A preset in the project asks for git's credential helper ("gitCredentials": true in its hub section):
+        /// the default until the user chooses in Sources.</summary>
+        public static bool PresetUsesGit { get; set; }
+
         /// <summary>Read the token from git's credential helper (for https://github.com) when none is kept.</summary>
         public static bool UseGitCredentials
         {
-            get => EditorPrefs.GetBool(UseGitKey, false);
+            get => EditorPrefs.HasKey(UseGitKey) ? EditorPrefs.GetBool(UseGitKey) : PresetUsesGit;
             set
             {
                 EditorPrefs.SetBool(UseGitKey, value);

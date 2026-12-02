@@ -369,6 +369,8 @@ namespace Glitchr.Store
             string name = Json.String(Json.Get(manifest, "name")) ?? source.Label;
             HubTheme theme = HubTheme.Of(manifest);
             result.Brand ??= name;
+            // A preset that lists private repositories may ask for the git credentials the machine already keeps
+            if (source.Type == HubSource.Package && Json.Get(manifest, "gitCredentials") is bool useGit && useGit) GitHubToken.PresetUsesGit = true;
             result.Color ??= Json.String(Json.Get(manifest, "color"));
             bool preset = source.Type == HubSource.Package, profile = source.Type == HubSource.Profile;
             if (theme != null && !result.ThemeFromProfile && (result.Theme == null || profile || preset && !result.ThemeFromPreset))

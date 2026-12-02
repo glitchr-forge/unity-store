@@ -4,6 +4,15 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.9.2] - 2026-12-02
+
+### Added
+
+- A preset may ask for git's credential helper: `"gitCredentials": true` in its `"hub"` section makes "Else use
+  git's credential helper for github.com" the default, so private repositories of a GitHub owner are listed with the
+  login the machine's git already keeps, no token typed in Unity. A token kept in Sources still comes first, and the
+  user's own choice in Sources wins over the preset.
+
 ## [1.9.1] - 2026-11-14
 
 ### Fixed
