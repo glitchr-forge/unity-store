@@ -1,0 +1,90 @@
+# Forge Store on the Asset Store: its EditMode tests, its .unitypackage built from .github/asset-store.release.json, then that file into its
+# Asset Store draft - only once the tests have passed. The steps are io.glitchr.toolkit's Tools~/ci/asset-store.sh.
+#
+#   a tag v<version>   tests, build, upload (the tag must be package.json's version, and the draft's version name too)
+#   Run workflow       the same, the Asset Store step as chosen: list (show the draft, upload nothing), upload or none
+#
+# It runs on the studio's Mac (a self-hosted runner labelled "unity"): Unity 6000.3.28f1 signed in through Unity Hub,
+# the obfuscator's .NET, an ssh key for the private repositories. The publisher account is the repository secrets
+# ASSET_STORE_USER / ASSET_STORE_PASSWORD when set, else the Mac's Keychain item "Forge Asset Store" (an account without
+# two-step verification: the tools' login has none). The draft is the repository variable ASSET_STORE_PACKAGE_ID.
+# Submit for review stays on publisher.unity.com.
+#
+# Artifacts: the .unitypackage; the de-obfuscation map (private, 7 days: it reads customer stack traces and never ships);
+# the logs.
+name: Asset Store
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      store:
+        description: Asset Store draft - list (show it, upload nothing), upload, or none
+        type: choice
+        options: [list, upload, none]
+        default: list
+      tests:
+        description: Run the EditMode tests first
+        type: boolean
+        default: true
+      toolkit_ref:
+        description: io.glitchr.toolkit branch or tag that builds and uploads
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asset-store-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: [self-hosted, unity]
+    timeout-minutes: 120
+    env:
+      PROFILE: '.github/asset-store.release.json'
+      STORE_MODE: ${{ github.event_name == 'push' && 'upload' || inputs.store }}
+      RUN_TESTS: ${{ (github.event_name == 'push' || inputs.tests) && '1' || '0' }}
+      UNITY_EDITOR: ${{ vars.UNITY_EDITOR_PATH || '/Applications/Unity/Hub/Editor/6000.3.28f1/Unity.app/Contents/MacOS/Unity' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Forge Toolkit (${{ inputs.toolkit_ref || 'main' }})
+        env:
+          REF: ${{ inputs.toolkit_ref || 'main' }}
+        run: |
+          rm -rf "$RUNNER_TEMP/toolkit"
+          git clone --quiet --depth 1 --branch "$REF" git@github.com:glitchr-studio/unity-toolkit.git "$RUNNER_TEMP/toolkit"
+          echo "TOOLKIT_DIR=$RUNNER_TEMP/toolkit" >> "$GITHUB_ENV"
+      - name: Tests, build, Asset Store (${{ env.STORE_MODE }})
+        env:
+          ASSET_STORE_USER: ${{ secrets.ASSET_STORE_USER }}
+          ASSET_STORE_PASSWORD: ${{ secrets.ASSET_STORE_PASSWORD }}
+          ASSET_STORE_PACKAGE_ID: ${{ vars.ASSET_STORE_PACKAGE_ID }}
+          OUT: ${{ runner.temp }}/asset-store
+        run: bash "$TOOLKIT_DIR/Tools~/ci/asset-store.sh"
+      - name: Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ForgeStore-unitypackage
+          path: ${{ runner.temp }}/asset-store/*.unitypackage
+          if-no-files-found: error
+      - name: De-obfuscation map (private, never with the package)
+        uses: actions/upload-artifact@v4
+        with:
+          name: obfuscation-map-PRIVATE
+          path: ${{ runner.temp }}/asset-store/*Mapping*.txt
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            ${{ runner.temp }}/asset-store/logs/*.log
+            ${{ runner.temp }}/asset-store/tests.xml
+            ${{ runner.temp }}/asset-store/store.txt
+          retention-days: 14
+          if-no-files-found: ignore
