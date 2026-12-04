@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 350" width="540" height="350">
+<title>Forge anvil</title>
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aeb8d3"/><stop offset="0.5" stop-color="#8691b3"/><stop offset="1" stop-color="#58627f"/></linearGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#0c0e1a" stop-opacity="0.32"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eef1f9"/><stop offset="1" stop-color="#c9d1e6"/></linearGradient>
+</defs>
+<path fill="url(#body)" d="M118 20 L510 20 Q532 20 532 42 L532 104 Q532 124 510 124 L452 124 C414 128 392 150 388 186 L388 222 C418 230 456 244 474 276 L474 314 Q474 332 456 332 L352 332 Q300 282 248 332 L162 332 Q144 332 144 314 L144 276 C162 244 200 230 230 222 L230 186 C226 150 204 130 164 126 C108 120 50 100 6 62 C44 36 84 22 118 20 Z"/>
+<path fill="url(#shade)" d="M118 20 L510 20 Q532 20 532 42 L532 104 Q532 124 510 124 L452 124 C414 128 392 150 388 186 L388 222 C418 230 456 244 474 276 L474 314 Q474 332 456 332 L352 332 Q300 282 248 332 L162 332 Q144 332 144 314 L144 276 C162 244 200 230 230 222 L230 186 C226 150 204 130 164 126 C108 120 50 100 6 62 C44 36 84 22 118 20 Z"/>
+<path fill="url(#face)" d="M118 20 L510 20 Q532 20 532 42 L532 50 L120 50 C82 52 44 60 20 70 L6 62 C44 36 84 22 118 20 Z"/>
+<path fill="#dfe5f3" opacity="0.5" d="M144 300 L474 300 L474 314 Q474 332 456 332 L352 332 Q300 282 248 332 L162 332 Q144 332 144 314 Z"/>
+</svg>
