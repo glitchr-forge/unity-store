@@ -3,7 +3,7 @@
  "second": "Store",
  "join": false,
  "tagline": "Every store inside Unity",
- "icon": "Forge_anvil.svg",
+ "icon": "Forge_Store_sprite.png",
  "gradient": [
   "#c4cde3",
   "#949fbf",
@@ -30,5 +30,5 @@
   91
  ],
  "iconTwoLines": true,
- "pixel": false
+ "pixel": true
 }
