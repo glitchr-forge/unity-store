@@ -4,6 +4,21 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Unity's Asset Store Publishing Tools are updated from the Installed tab. In a project that has them
+  (`com.unity.asset-store-tools`), their own "Asset Store Tools Update Check" window no longer comes up: the tools
+  look for a newer copy of themselves at every start of the editor, batch mode included (on a Mac the window then
+  comes up over the screen once for every test run or build), and that check is turned off at every load
+  (`AST_CheckForUpdates`). Their row among the project's other packages says which version is out instead, asked of
+  the Asset Store once per editor session, and **Update to** installs it: the Asset Store's copy, downloaded by the
+  Package Manager's own downloader with the account signed in to the editor, then imported into `Packages/`, with
+  no window in between (a copy already downloaded that is new enough is installed at once; where that downloader
+  cannot be had, the Package Manager is opened on My Assets). The row shows while an update is out even with
+  "Dependencies and built-in modules" unticked. A project without the tools is left as it is. `PublishingTools`.
+
 ## [1.9.2] - 2026-12-02
 
 ### Added

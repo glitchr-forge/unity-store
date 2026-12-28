@@ -15,7 +15,13 @@ package hubs and installs their packages in the open project in one click:
   source is gone - removed from the sources, or no longer listing it - is
   flagged, not hidden; one another profile gave says "From profile <name>".
   Then the project's other packages (dependencies and built-in modules on
-  request), with Unity's recommended version within the same major one. A
+  request), with Unity's recommended version within the same major one.
+  Unity's Asset Store Publishing Tools, in a project that has them, are
+  updated from their row there: their own "Asset Store Tools Update Check"
+  window, which they open at every start of the editor (batch mode
+  included), is turned off, and the row says which version is out (asked of the Asset
+  Store once per editor session) and installs it - the Asset Store's copy,
+  downloaded with the account signed in to the editor. A
   package's samples are imported into `Assets/Samples` as Unity's window does,
   and **Embed** copies a package into `Packages/` to edit it. Unity's Package
   Manager does every change and resolves every dependency.
@@ -151,7 +157,8 @@ the project's `testables`: the JSON the window reads, the manifest it writes,
 the key it keeps, a GitHub source against canned answers of GitHub's API
 (pattern, packages, tags, ETags, rate limit, where the token goes), the
 Installed tab's reading of a manifest and its lock (sources, Git references,
-updates), the pinned licensing keys (first use, a change held, a signed
+updates), the Asset Store Publishing Tools' update (the Asset Store's answer,
+the version inside its downloaded copy), the pinned licensing keys (first use, a change held, a signed
 rotation - checked by Forge Seal when the project has it, skipped otherwise;
 the file shared with Forge Hub: another app's decision seen at once, its
 fields kept, a file caught mid-write), licences (the previous key's bound,

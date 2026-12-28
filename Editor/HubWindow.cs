@@ -68,6 +68,8 @@ namespace Glitchr.Store
         private Dictionary<string, string> latestKnown = new Dictionary<string, string>();
         private string projectError;
         private bool showIndirect;
+        /// <summary>The newest Asset Store Publishing Tools out, when the project has them (<see cref="PublishingTools"/>).</summary>
+        private string toolsLatest;
 
         private List<ForgeProfile> profiles = new List<ForgeProfile>();
         private string activeProfile;
@@ -100,6 +102,7 @@ namespace Glitchr.Store
             HubInstaller.Offered = () => catalog?.Items ?? new List<HubItem>();
             ReadProfiles();
             ReadProject();
+            ReadToolsLatest();
             Refresh();
         }
 
@@ -153,6 +156,18 @@ namespace Glitchr.Store
             }
         }
 
+        /// <summary>
+        /// A project with Unity's Asset Store Publishing Tools: their newest version, asked of the
+        /// Asset Store once per editor session, for the update on their row (their own window is
+        /// turned off). Asked beside the sources' reading, which does not wait for it.
+        /// </summary>
+        private async void ReadToolsLatest()
+        {
+            if (!projectPackages.Any(p => p.Name == PublishingTools.Package)) return;
+            toolsLatest = await PublishingTools.Latest();
+            Repaint();
+        }
+
         /// <summary>The user's profiles, read from the shared file (Forge Hub may have changed it).</summary>
         private void ReadProfiles()
         {
@@ -185,6 +200,7 @@ namespace Glitchr.Store
                 catalog = await HubCatalogReader.Read(HubSources.All());
                 installed = await HubInstaller.Installed();
                 ReadProject();
+                ReadToolsLatest();
                 titleContent = new GUIContent(catalog.Profile ?? catalog.Theme?.Name ?? "Forge Store");
                 status = catalog.Errors.Count > 0 ? string.Join("\n", catalog.Errors) : null;
                 logo.Load(catalog.Theme?.Logo, Repaint);
@@ -610,8 +626,16 @@ namespace Glitchr.Store
                 GUILayout.FlexibleSpace();
                 showIndirect = GUILayout.Toggle(showIndirect, "Dependencies and built-in modules", GUILayout.Width(230));
             }
-            foreach (InstalledPackage package in others.Where(p => (showIndirect || p.Direct && !p.Name.StartsWith("com.unity.modules.", StringComparison.Ordinal)) && Matches(p.Name, p.DisplayName)))
+            // The Asset Store Publishing Tools sit in Packages/, not in the manifest: a dependency by this list's
+            // reckoning, shown all the same while an update of theirs is out.
+            foreach (InstalledPackage package in others.Where(p => (showIndirect || p.Direct && !p.Name.StartsWith("com.unity.modules.", StringComparison.Ordinal) || PublishingTools.UpdateFor(p, toolsLatest) != null) && Matches(p.Name, p.DisplayName)))
             {
+                PackageUpdate tools = PublishingTools.UpdateFor(package, toolsLatest);
+                if (tools != null)
+                {
+                    DrawInstalledRow(package, "from the Asset Store", tools, null, false, null, new List<VersionChoice>(), false, null, progress => PublishingTools.Upgrade(package.Version, tools.ToVersion, progress));
+                    continue;
+                }
                 latestKnown.TryGetValue(package.Name, out string latest);
                 List<VersionChoice> choices = package.Direct && package.Source == InstalledPackage.Registry && unityVersions.TryGetValue(package.Name, out string[] known)
                     ? VersionChoices.ForRegistry(package.Name, known, package.Version)
@@ -620,7 +644,8 @@ namespace Glitchr.Store
             }
         }
 
-        private void DrawInstalledRow(InstalledPackage package, string from, PackageUpdate update, string flag, bool warning, HubTheme theme, List<VersionChoice> choices, bool fromSources, HubItem item)
+        /// <summary>A package's row; <paramref name="updater"/> makes its update when the Package Manager cannot (the Asset Store Publishing Tools).</summary>
+        private void DrawInstalledRow(InstalledPackage package, string from, PackageUpdate update, string flag, bool warning, HubTheme theme, List<VersionChoice> choices, bool fromSources, HubItem item, Func<Action<string>, System.Threading.Tasks.Task<string>> updater = null)
         {
             Rect card = EditorGUILayout.BeginVertical(EditorStyles.helpBox);
             if (theme != null) EditorGUI.DrawRect(new Rect(card.x, card.y, 3, card.height), Accent(theme));
@@ -639,7 +664,7 @@ namespace Glitchr.Store
             using (new EditorGUILayout.HorizontalScope())
             using (new EditorGUI.DisabledScope(busy))
             {
-                if (update != null && GUILayout.Button("Update to " + update.ToVersion, GUILayout.Width(150))) Run("Updating " + package.Label, progress => HubInstaller.Apply(new[] { update }, null, progress));
+                if (update != null && GUILayout.Button("Update to " + update.ToVersion, GUILayout.Width(150))) Run("Updating " + package.Label, updater ?? (progress => HubInstaller.Apply(new[] { update }, null, progress)));
                 VersionMenu(package.Name, choices, fromSources, item, update != null ? "▾" : "Other version…");
                 if (package.Direct && GUILayout.Button("Remove", GUILayout.Width(80))) Run("Removing " + package.Label, () => HubInstaller.Remove(package.Name));
                 GUILayout.FlexibleSpace();
