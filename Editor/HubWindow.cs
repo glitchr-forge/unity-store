@@ -627,8 +627,9 @@ namespace Glitchr.Store
                 showIndirect = GUILayout.Toggle(showIndirect, "Dependencies and built-in modules", GUILayout.Width(230));
             }
             // The Asset Store Publishing Tools sit in Packages/, not in the manifest: a dependency by this list's
-            // reckoning, shown all the same while an update of theirs is out.
-            foreach (InstalledPackage package in others.Where(p => (showIndirect || p.Direct && !p.Name.StartsWith("com.unity.modules.", StringComparison.Ordinal) || PublishingTools.UpdateFor(p, toolsLatest) != null) && Matches(p.Name, p.DisplayName)))
+            // reckoning, shown all the same while an update of theirs is out, and first: last in the manifest's
+            // order, their update would sit under every other package, out of sight until the list is scrolled.
+            foreach (InstalledPackage package in others.Where(p => (showIndirect || p.Direct && !p.Name.StartsWith("com.unity.modules.", StringComparison.Ordinal) || PublishingTools.UpdateFor(p, toolsLatest) != null) && Matches(p.Name, p.DisplayName)).OrderBy(p => PublishingTools.UpdateFor(p, toolsLatest) == null))
             {
                 PackageUpdate tools = PublishingTools.UpdateFor(package, toolsLatest);
                 if (tools != null)

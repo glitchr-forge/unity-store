@@ -17,7 +17,8 @@ adheres to [Semantic Versioning](https://semver.org/).
   Package Manager's own downloader with the account signed in to the editor, then imported into `Packages/`, with
   no window in between (a copy already downloaded that is new enough is installed at once; where that downloader
   cannot be had, the Package Manager is opened on My Assets). The row shows while an update is out even with
-  "Dependencies and built-in modules" unticked. A project without the tools is left as it is. `PublishingTools`.
+  "Dependencies and built-in modules" unticked, and is then the first of the project's other packages. A project
+  without the tools is left as it is. `PublishingTools`.
 
 ## [1.9.2] - 2026-12-02
 
