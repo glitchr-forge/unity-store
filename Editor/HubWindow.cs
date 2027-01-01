@@ -44,12 +44,14 @@ namespace Glitchr.Store
         private readonly HashSet<string> open = new HashSet<string>();
         private readonly Dictionary<string, string> chosenRef = new Dictionary<string, string>();
         private readonly Dictionary<string, List<string>> branches = new Dictionary<string, List<string>>();
-        private bool busy;
-        private string status;
-        private HubCheckout.Pending pending;
+        // What the window is doing ends with a script reload, which a package's install or update sets off: Unity keeps
+        // a window's private fields over it, and busy kept would grey every button, with nothing left to clear it.
+        [NonSerialized] private bool busy;
+        [NonSerialized] private string status;
+        [NonSerialized] private HubCheckout.Pending pending;
         /// <summary>The device flow only links this editor: the forge takes one-click purchases.</summary>
-        private bool linking;
-        private bool cancelPurchase;
+        [NonSerialized] private bool linking;
+        [NonSerialized] private bool cancelPurchase;
 
         private string newType = HubSource.Manifest;
         private string newUrl = string.Empty;

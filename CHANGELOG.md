@@ -20,6 +20,13 @@ adheres to [Semantic Versioning](https://semver.org/).
   "Dependencies and built-in modules" unticked, and is then the first of the project's other packages. A project
   without the tools is left as it is. `PublishingTools`.
 
+### Fixed
+
+- The window's buttons come back after a package is installed, updated or removed. The change makes Unity load the
+  scripts again, which ended what the window was waiting for but kept it marked as busy: every button, Refresh
+  included, stayed greyed under "Updating…" until the window was closed and opened again. It now reads the project
+  and the sources again after the reload.
+
 ## [1.9.2] - 2026-12-02
 
 ### Added
